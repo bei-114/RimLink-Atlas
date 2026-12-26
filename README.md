@@ -1,5 +1,9 @@
 # RimLink Atlas 1.0.0-rc8 实验版
 
+[English](README.en.md) · [源码构建](BUILDING.md) · [通信协议](PROTOCOL.md) · [参与开发](CONTRIBUTING.md)
+
+在 Minecraft 里给倒地的殖民者喂金苹果，能在 RimWorld 里看到他的伤势和饱腹度变化。也可以把殖民地的长剑带到另一处，再放回同一件原物。首次体验请用独立测试档。
+
 Minecraft Java 1.21.1（Forge 52.1.16）与 RimWorld 1.7.5041 可以共享**一整张已配对的殖民地地图**。本机测试地图为 250 × 250 格。两端各自存档，地形、指令、货物和启用后的战斗都会影响游戏进度。建议在双开前先运行 [Backup-Atlas.cmd](Backup-Atlas.cmd)。
 
 ## 本次更新 · 地表同步

@@ -3,6 +3,8 @@
 !/.gitignore
 !/.gitattributes
 !/*.md
+!/LICENSE
+!/NOTICE
 !/*.cmd
 !/Launcher/
 /Launcher/*
