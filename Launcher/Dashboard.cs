@@ -26,7 +26,7 @@ namespace RimLink.AtlasLauncher
             preview = previewOnly;
             AutoScaleMode = AutoScaleMode.None;
             DoubleBuffered = true;
-            Text = "RimLink Atlas   ·   搜刮版";
+            Text = "RimLink Atlas   ·   地表同步版";
             BackColor = Back;
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -183,7 +183,7 @@ namespace RimLink.AtlasLauncher
             Fill(g, Sand, 47,44,20,20);
             Fill(g, Back, 44,40,9,9);
             Write(g, "RimLink Atlas", 80,17,425,51,27,White,true);
-            Write(g, "RC8  ·  搜刮版", 498,25,160,34,14,Muted);
+            Write(g, "RC8  ·  地表同步版", 498,25,160,34,14,Muted);
             Color accent = online || preview && !failed ? Green : Sand;
             Fill(g, online ? Hex(0x193a34) : Hex(0x202e36),28,84,624,96);
             Fill(g, accent,28,84,4,96);

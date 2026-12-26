@@ -14,7 +14,7 @@ CSC = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe
 
 def build(dest=OUT, test=False):
     version = "1.0.0-rc8"
-    evidence = json.loads((ROOT / "Integration/Atlas/rc8-loot-check.json").read_text(encoding="utf8"))
+    evidence = json.loads((ROOT / "Integration/atlas-release.json").read_text(encoding="utf8"))
     jar = ROOT / "Minecraft" / "build" / "libs" / ("rimlink-" + version + ".jar")
     dll = ROOT / "RimWorld" / "Assemblies" / "MinecraftRimLink.dll"
     keys = [hashlib.sha256(p.read_bytes()).hexdigest().upper() for p in (jar, dll)]

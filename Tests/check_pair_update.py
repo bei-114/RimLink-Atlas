@@ -33,7 +33,7 @@ def main():
         for pair, data in [((jar,dll),old), ((incoming,lib),new)]:
             for f, contents in zip(pair, data):
                 f.write_bytes(contents)
-        (integration / 'Atlas/rc8-loot-check.json').write_text(json.dumps({"artifacts":{
+        (integration / 'atlas-release.json').write_text(json.dumps({"artifacts":{
             "jarSHA256":sha(new[0]), "dllSHA256":sha(new[1]),
             "previousRC8Jars":[sha(old[0])], "previousRC8Dlls":[sha(old[1])],
         }}),encoding='utf8')

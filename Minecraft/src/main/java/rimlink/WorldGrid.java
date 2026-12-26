@@ -34,6 +34,28 @@ final class WorldGrid {
         double distance(double px,double pz){return Math.hypot(x*16+8-px,z*16+8-pz);}
         boolean valid(){return x>=-65&&z>=-65&&x<=65&&z<=65;}
     }
+    static Tile tileAt(int dx,int dz){return new Tile((CX+dx)>>4,(CZ+dz)>>4);}
+    // Five fields are native RC8. A sixth field counts cells for which RW
+    // kept its previous baseline. A malformed response must not retire a request.
+    static int deferred(String[] row){
+        if((row.length!=5&&row.length!=6)||!row[0].equals("Z")||row[4].length()!=AREA*2)return -1;
+        if(row.length==5)return 0;
+        String n=row[5];
+        if(n.isEmpty()||n.length()>3||n.charAt(0)=='0')return -1;
+        int count=0;
+        for(int i=0;i<n.length();i++){
+            char ch=n.charAt(i);
+            if(ch<'0'||ch>'9')return -1;
+            count=count*10+ch-'0';
+        }
+        return count<=AREA?count:-1;
+    }
+    static boolean releaseTicket(int exchanges,int deferred,boolean hasOperations){
+        // A whole tile may need six or more passes at 48 colony writes per turn.
+        // A permanent obstruction must not hold the two survey slots indefinitely.
+        if(deferred>0)return exchanges>=12;
+        return !hasOperations||exchanges>=4;
+    }
     static int nextCold(List<Tile> all,int cursor,Set<Tile> busy){
         for(int n=0;n<all.size();n++){
             int i=(cursor+n)%all.size();
@@ -42,9 +64,16 @@ final class WorldGrid {
         return -1;
     }
     static List<Tile> withSurvey(List<Tile> normal,Collection<Tile> loaded,Set<Tile> priority){
-        if(priority.isEmpty())return normal;
+        return withSurvey(normal,loaded,priority,null);
+    }
+    static List<Tile> withSurvey(List<Tile> normal,Collection<Tile> loaded,Set<Tile> priority,Tile focus){
+        if(priority.isEmpty()&&focus==null)return normal;
         var result=new LinkedHashSet<Tile>();
-        for(var t:priority)if(loaded.contains(t))result.add(t);
+        if(focus!=null&&loaded.contains(focus))result.add(focus);
+        for(var t:priority)if(result.size()<MAX_TILES&&loaded.contains(t))result.add(t);
+        // schedule() leaves loaded in oldest-first order. Reserve one ordinary
+        // slot even during a continuous survey with manual requests.
+        if(!loaded.isEmpty()&&result.size()<MAX_TILES)result.add(loaded.iterator().next());
         for(var t:normal)if(result.size()<MAX_TILES)result.add(t);
         return List.copyOf(result);
     }

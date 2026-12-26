@@ -95,6 +95,10 @@ final class AtlasLink {
         if(!live()||a.length<3||!peer.equals(a[1]))throw new IllegalStateException("请重新连接殖民地");
         long now=System.currentTimeMillis();
         switch(a[2]){
+            case "rescan" -> {
+                if(a.length!=5)throw new IllegalArgumentException("缺少区块坐标");
+                WorldSurface.prioritize(p,Integer.parseInt(a[3]),Integer.parseInt(a[4]));
+            }
             case "sweep" -> {
                 if(a[3].equals("on"))AtlasSweep.start(p.serverLevel());else AtlasSweep.stop();
                 notify(p,AtlasSweep.enabled?"已开启全图巡回，可能生成远处区块":"已停止巡回，仅同步常规加载区块");

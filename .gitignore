@@ -32,6 +32,7 @@
 !/Integration/
 /Integration/*
 !/Integration/atlas-*.tsv
+!/Integration/atlas-release.json
 !/Integration/Backup-Pair.ps1
 !/Integration/Build-Release.py
 !/Integration/BuildLauncher.py

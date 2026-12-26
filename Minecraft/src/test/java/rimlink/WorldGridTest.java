@@ -5,6 +5,20 @@ import rimlink.WorldGrid.Tile;
 
 final class WorldGridTest {
     static void run(){
+        if(!WorldGrid.tileAt(-18,7).equals(new Tile(-1,-1))||
+           !WorldGrid.tileAt(-17,8).equals(new Tile(0,0)))throw new AssertionError("Negative chunk boundary");
+        String legacy="Z\t-1\t2\t78\t"+".".repeat(512);
+        if(WorldGrid.deferred(legacy.split("\t"))!=0||
+           WorldGrid.deferred((legacy+"\t256").split("\t"))!=256)throw new AssertionError("RC8 tile format");
+        for(String bad:List.of("0","-1","257","02","9999999999","+1","1\t1","")){
+            if(WorldGrid.deferred((legacy+"\t"+bad).split("\t",-1))!=-1)
+                throw new AssertionError("Invalid deferred count "+bad);
+        }
+        for(int exchange=1;exchange<12;exchange++)
+            if(WorldGrid.releaseTicket(exchange,1,false))throw new AssertionError("Deferred edit treated as idle");
+        if(!WorldGrid.releaseTicket(12,1,false)||!WorldGrid.releaseTicket(2,0,false)||
+            WorldGrid.releaseTicket(1,0,true)||!WorldGrid.releaseTicket(4,0,true))
+            throw new AssertionError("Ticket expiry or echo policy");
         for(var map:List.of(new WorldGrid.Bounds(250,250,125,125),new WorldGrid.Bounds(99,85,41,32))){
             var loaded=map.tiles();
             var busy=new HashSet<Tile>();
@@ -20,6 +34,13 @@ final class WorldGridTest {
             var pair=Set.of(loaded.getLast(),loaded.get(loaded.size()-2));
             var selection=WorldGrid.withSurvey(loaded.subList(0,6),loaded,pair);
             if(selection.size()!=6||!selection.containsAll(pair))throw new AssertionError("Survey exceeds budget or starves");
+            Tile focus=loaded.get(7);
+            var direct=WorldGrid.withSurvey(loaded.subList(0,6),loaded,pair,focus);
+            if(direct.size()!=6||!direct.getFirst().equals(focus)||!direct.containsAll(pair)||!direct.contains(loaded.getFirst()))
+                throw new AssertionError("Selected chunk, survey and normal work must fit together");
+            if(WorldGrid.withSurvey(loaded.subList(0,6),loaded,pair,new Tile(65,65)).size()!=6||
+                WorldGrid.withSurvey(loaded.subList(0,6),loaded,pair,new Tile(65,65)).contains(new Tile(65,65)))
+                throw new AssertionError("Manual rescan of an unloaded tile");
             var checked=new HashMap<Tile,Integer>();
             var retry=new HashSet<Tile>();
             var counts=new HashMap<Tile,Integer>();

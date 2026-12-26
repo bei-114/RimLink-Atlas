@@ -5,14 +5,31 @@ import runpy,sys,unittest,uuid,base64
 BASE=Path(__file__).resolve().parents[1]/'Integration'
 sys.path.insert(0,str(BASE))
 from monitor import snapshot
+
+def synthetic_frames():
+    # A checkout has no personal saves or captures. Use an equivalent small
+    # fixture when the optional local recording is unavailable.
+    session = "00000000-0000-4000-8000-000000000001"
+    text = lambda s: base64.b64encode(s.encode()).decode()
+    rows = ["\t".join(["RW1","1700000000000",session,"12","0",text("3 drafted"),"Clear","0"])]
+    for idx in (499,502,505):
+        rows.append("\t".join(["P",str(idx),"0","0","0","90","70","0","0","0","F",
+                               text("Test"),text("Idle"),"0","0",text("Human")]))
+    cells = ["g-0"] * (33*33)
+    cells[547] = "wW0"
+    return "\n".join(rows), "\n".join("".join(cells[i:i+33]) for i in range(0,len(cells),33))
+
 parse=runpy.run_path(str(BASE/'check-mods.py'))['parse']
 class AtlasChecks(unittest.TestCase):
     def setUp(self):
         self.tmp=TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.folder=Path(self.tmp.name)
-        self.rw=(BASE/'Atlas/first-colony.frame').read_text('utf8')
-        self.grid=(BASE/'Atlas/first-grid.txt').read_text('utf-8-sig')
+        if (BASE/'Atlas/first-colony.frame').exists() and (BASE/'Atlas/first-grid.txt').exists():
+            self.rw=(BASE/'Atlas/first-colony.frame').read_text('utf8')
+            self.grid=(BASE/'Atlas/first-grid.txt').read_text('utf-8-sig')
+        else:
+            self.rw,self.grid=synthetic_frames()
         header=self.rw.splitlines()[0].split('\t')
         self.stamp=int(header[1])
         self.key=header[2]

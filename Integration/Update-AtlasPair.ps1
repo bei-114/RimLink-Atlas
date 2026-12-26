@@ -17,7 +17,7 @@ function Get-AtlasHash([string]$Path) {
 }
 
 # Update an existing RC8 pair only. Both builds must be recognized before any write.
-$info = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot 'Atlas\rc8-loot-check.json') | ConvertFrom-Json).artifacts
+$info = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot 'atlas-release.json') | ConvertFrom-Json).artifacts
 $mods = Join-Path $PclDirectory '.minecraft\versions\RimLinkAtlas\mods'
 $rim = Join-Path $RimWorldDirectory 'Mods\MinecraftRimLinkDemo'
 if (!(Test-Path -LiteralPath (Join-Path $rim '.rimlink-demo-owned') -PathType Leaf)) {
@@ -39,7 +39,7 @@ foreach ($item in $pair) {
     if ($item.before -notin $item.old) { throw ($item.name + ' 是自定义或未知版本。未覆盖模组。') }
     $updates += $item
 }
-if (!$updates.Count) { Write-Output '已安装搜刮、近身互动与倒地保护更新。下次双击 RimLink-Atlas-PCL.exe 即可。'; return }
+if (!$updates.Count) { Write-Output '已安装地表同步版。下次双击 RimLink-Atlas-PCL.exe 即可。'; return }
 if ($CheckOnly) { Write-Output "RC8 pair verified. Pending updates: $($updates.Count)"; return }
 
 Assert-AtlasGamesClosed
@@ -74,4 +74,4 @@ try {
     }
 }
 Write-Output '已更新联动模组，原文件保留为 .previous，存档未修改。'
-Write-Output '关闭旧助手，双击 RimLink-Atlas-PCL.exe。在 MC 按 V → 搜刮，或潜行右键点遗体和掉落物。'
+Write-Output '关闭旧助手，双击 RimLink-Atlas-PCL.exe。在 MC 按 V → 联动地图，右键可优先同步已加载的外围区块。'

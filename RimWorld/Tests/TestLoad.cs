@@ -127,6 +127,14 @@ public static class TestLoad
         for(int x=-127;x<=127;x++)for(int z=-127;z<=127;z++)
             if((bool)outer.Invoke(null,new object[]{x,z,125,125,250,250}))cells++;
         if(cells!=61411)throw new Exception("Colony boundary mismatch");
+        MethodInfo tileReply=atlas.GetMethod("TileReply",flags);
+        string emptyLayers=new string('.',512);
+        foreach(int count in new[]{0,1,48,256})foreach(bool optIn in new[]{false,true}){
+            string replyLine=(string)tileReply.Invoke(null,new object[]{-1,2,78,emptyLayers,count,optIn});
+            string expected="Z\t-1\t2\t78\t"+emptyLayers+(optIn&&count!=0?"\t"+count:"")+"\n";
+            if(replyLine!=expected)throw new Exception("Invalid deferred surface acknowledgement");
+        }
+        Console.WriteLine("CHECK PASS optional surface retry counts and unmodified legacy replies");
         MethodInfo layer=atlas.GetMethod("ResolveLayer",flags);
         foreach(string test in new[]{"gg__.1g","gg__.0.","gg__g0g","ggg_g0.","pggg.0p","pgsg.0.","pgssp0p"}){
             char result=(char)layer.Invoke(null,new object[]{test[0],test[1],test[2],test[3],test[4],test[5]=='1'});

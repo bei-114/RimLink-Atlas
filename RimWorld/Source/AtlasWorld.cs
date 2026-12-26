@@ -88,8 +88,10 @@ namespace MinecraftRimLink
             }
             return pawn;
         }
-        void Mirror(Map map,IntVec3 c,char g,char o,int core,StringBuilder data){
-            if(!ValidSurface(g,o)||!c.InBounds(map)){data.Append("..");return;}
+        // True means the MC observation must be offered again. Do not advance
+        // the stored baseline while a pawn or this tick's write limit blocks it.
+        bool Mirror(Map map,IntVec3 c,char g,char o,int core,StringBuilder data){
+            if(!ValidSurface(g,o)||!c.InBounds(map)){data.Append("..");return false;}
             int key=c.z*1024+c.x;
             WorldCell cell;
             bool fresh=!outer.TryGetValue(key,out cell);
@@ -116,7 +118,7 @@ namespace MinecraftRimLink
                     g!=cell.pendingGround&&WritesFloor(g,cell.remoteGround,floor);
                 bool change=(import||o!=cell.remoteItem)&&o!=cell.pendingItem&&o!=item&&"WDTCL-".IndexOf(o)>=0;
                 if((paint||change)&&(worldWrites>=(core>=0?120:48)||TransientBlocker(map,c))){
-                    data.Append("..");return;
+                    data.Append("..");return true;
                 }
                 if(change){
                     if(o=='-'&&cell.remoteItem==item&&cell.owned==0&&t!=null&&!c.Roofed(map)){
@@ -161,6 +163,7 @@ namespace MinecraftRimLink
                 owned[core]=cell.owned;
             }
             data.Append(cell.pendingGround).Append(cell.pendingItem);
+            return false;
         }
         void SyncCenter(Map map){
             var data=new StringBuilder(Count*2);
@@ -169,18 +172,26 @@ namespace MinecraftRimLink
             ReviewCenter(map);
             regions.Append("U\t2\t").Append(seen).Append('\t').Append(data).Append('\n');
         }
-        void WorldTile(Map map,string[] r){
+        internal static string TileReply(int tx,int tz,int request,string layers,int deferred,bool extended){
+            if(layers.Length!=512||deferred<0||deferred>256)throw new ArgumentOutOfRangeException();
+            var row=new StringBuilder(560);
+            row.Append("Z\t").Append(tx).Append('\t').Append(tz).Append('\t').Append(request).Append('\t').Append(layers);
+            if(extended&&deferred>0)row.Append('\t').Append(deferred);
+            return row.Append('\n').ToString();
+        }
+        void WorldTile(Map map,string[] r,bool extended){
             int tx,tz,request;
             if(r.Length!=5||r[4].Length!=512||!Int32.TryParse(r[1],out tx)||!Int32.TryParse(r[2],out tz)
                 ||tx< -65||tx>65||tz< -65||tz>65||!Int32.TryParse(r[3],out request)||request<1)return;
             var data=new StringBuilder(512);
+            int deferred=0;
             for(int i=0;i<256;i++){
                 int x=tx*16+(i&15)-17,z=tz*16+(i>>4)+8;
                 if(!Outer(x,z,map.Center.x,map.Center.z,map.Size.x,map.Size.z)){data.Append("..");continue;}
-                Mirror(map,new IntVec3(map.Center.x+x,0,map.Center.z-z),r[4][2*i],r[4][2*i+1],-1,data);
+                if(Mirror(map,new IntVec3(map.Center.x+x,0,map.Center.z-z),r[4][2*i],r[4][2*i+1],-1,data))deferred++;
             }
             ReviewTile(map,tx,tz,request,r[4]);
-            regions.Append("Z\t").Append(tx).Append('\t').Append(tz).Append('\t').Append(request).Append('\t').Append(data).Append('\n');
+            regions.Append(TileReply(tx,tz,request,data.ToString(),deferred,extended));
         }
         string doorSession="";
         readonly Dictionary<int,int> doorOrders=new Dictionary<int,int>();
@@ -237,11 +248,12 @@ namespace MinecraftRimLink
                     break;
                 }
             }
+            bool extended=Array.IndexOf(rows,"ZR\t1")>=0;
             int count=0;
             for(int i=N+1;i<rows.Length&&count<6;i++){
                 if(!rows[i].StartsWith("Q\t",StringComparison.Ordinal))continue;
                 count++;
-                try{WorldTile(map,rows[i].Split('\t'));}catch(Exception ex){WarnActor("terrain tile",ex);}
+                try{WorldTile(map,rows[i].Split('\t'),extended);}catch(Exception ex){WarnActor("terrain tile",ex);}
             }
             if(worldWrites>0)Log.Message("[Atlas] Outer map applied "+worldWrites+" terrain or object changes");
         }

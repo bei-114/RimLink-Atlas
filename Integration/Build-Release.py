@@ -1,6 +1,6 @@
-"""Package the bridge and procedural preview. No game folders, user data or private screenshots."""
+"""Package the bridge, release manifest and source. No game folders, user data or private screenshots."""
 from pathlib import Path
-import hashlib,zipfile,io,argparse
+import hashlib,zipfile,io,argparse,tempfile
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--one-click",action="store_true",help="Build the Windows launcher and a separate local startup edition.")
 options=parser.parse_args()
@@ -9,11 +9,7 @@ patterns="""README.md PROTOCOL.md Launch-Minecraft.cmd Launch-RimWorld.cmd Atlas
 Integration/Start-Gameplay.ps1 Integration/Update-AtlasClient.ps1 Integration/Backup-Pair.ps1
 Integration/monitor.py Integration/WorldMap.py Integration/world-map-template.html Integration/Build-Release.py Integration/Inspect-TestWorld.py Integration/check-mods.py
 Integration/atlas-blocks.tsv Integration/atlas-goods.tsv Integration/atlas-defs.tsv
-Integration/atlas-races.tsv Integration/check-races.py Integration/Atlas/races.json Integration/Atlas/races.png
-Integration/STATUS.md Integration/protection.json Integration/Atlas/live-check.json Integration/Atlas/world-check.json Integration/Atlas/rc6-check.json Integration/Atlas/rc7-check.json Integration/Atlas/rc8-check.json Integration/Atlas/rc8-pcl-check.json Integration/Atlas/rc8-local-check.json Integration/Atlas/rc8-down-check.json Integration/Atlas/rc8-care-check.json Integration/Atlas/rc8-loot-check.json
-Integration/Atlas/mods.json Integration/Atlas/verified.json Integration/Atlas/rw-first.log
-Integration/Atlas/rw-final.log Integration/Atlas/mc-final.log Integration/Atlas/first-colony.frame
-Integration/Atlas/first-grid.txt Integration/Atlas/rain.frame Integration/Atlas/survey.txt
+Integration/atlas-races.tsv Integration/check-races.py Integration/atlas-release.json BUILDING.md
 Minecraft/src/**/*.java Minecraft/src/main/resources/assets/rimlink/**/*.json Minecraft/src/main/resources/data/minecraft/tags/block/**/*.json Minecraft/src/main/resources/pack.mcmeta Minecraft/src/main/resources/META-INF/mods.toml
 Minecraft/build.ps1 Minecraft/build/libs/rimlink-1.0.0-rc8.jar
 RimWorld/Build.ps1 RimWorld/Source/*.cs RimWorld/Defs/*.xml RimWorld/About/About.xml
@@ -46,10 +42,10 @@ for binary in (jar,files['RimWorld/Assemblies/MinecraftRimLink.dll']):
 files['SHA256SUMS.txt']=''.join(hashlib.sha256(files[k]).hexdigest()+'  '+k+'\n' for k in sorted(files)).encode()
 contents={'SharedWorld/'+name:raw for name,raw in files.items()}
 if options.one_click:
-    from BuildLauncher import build,OUT
-    sources=list((root/'Launcher').glob('*.cs'))+[root/'Integration/BuildLauncher.py',root/'Integration/Atlas/rc8-loot-check.json']
-    if not OUT.is_file() or any(p.stat().st_mtime_ns>OUT.stat().st_mtime_ns for p in sources):build()
-    contents['RimLink-Atlas-PCL.exe']=OUT.read_bytes()
+    from BuildLauncher import build
+    # A release build must not replace the launcher for an installed pair.
+    with tempfile.TemporaryDirectory(prefix="AtlasPackage-") as tmp:
+        contents['RimLink-Atlas-PCL.exe']=build(Path(tmp)/'RimLink-Atlas-PCL.exe').read_bytes()
     contents['使用说明.txt']=files['Launcher/OneClick.txt']
     contents['Update-RimLink.cmd']=files['Launcher/Update-RimLink.cmd']
     keys=('RimLink-Atlas-PCL.exe','Update-RimLink.cmd','使用说明.txt','SharedWorld/SHA256SUMS.txt')
@@ -61,7 +57,7 @@ with zipfile.ZipFile(buf) as z:
     if z.testzip() or len(z.namelist())!=len(contents):raise ValueError('Invalid ZIP')
     for n,data in contents.items():
         if z.read(n)!=data:raise ValueError(n)
-suffix='-Loot' if options.one_click else '-Loot-mods'
+suffix='-Surface' if options.one_click else '-Surface-mods'
 out=root.parent/'release'/('RimLink-Atlas-1.0.0-rc8'+suffix+'.zip')
 out.parent.mkdir(exist_ok=True)
 out.write_bytes(buf.getvalue())

@@ -31,11 +31,11 @@ final class AtlasSweep {
         stop();
         peer=AtlasLink.peer;world=level;enabled=true;
     }
-    static void reply(Tile tile,String operations){
+    static void reply(Tile tile,String operations,int deferred){
         if(!tickets.containsKey(tile))return;
         // Keep the ticket for a second exchange so successful block edits can be echoed.
         int count=replies.merge(tile,1,Integer::sum);
-        if(count>=4||operations.chars().allMatch(code->code=='.'))remove(tile);
+        if(WorldGrid.releaseTicket(count,deferred,operations.chars().anyMatch(code->code!='.')))remove(tile);
     }
     static Set<Tile> priority(){return tickets.keySet();}
     static void tick(ServerLevel level,List<Tile> all,List<Tile> ready){

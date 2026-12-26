@@ -112,8 +112,11 @@ final class ColonyMap extends Screen {
         x=ax;z=az;return true;
     }
     @Override public boolean mouseClicked(double mx,double my,int key){
-        if(key==0&&onMap(mx,my)){
-            if(pick(mx,my))rebuildWidgets();
+        if((key==0||key==1)&&onMap(mx,my)){
+            if(pick(mx,my)){
+                rebuildWidgets();
+                if(key==1&&AtlasLink.live())AtlasControls.submit("link "+AtlasLink.peer+" rescan "+x+" "+z,0);
+            }
             return true;
         }
         return super.mouseClicked(mx,my,key);
@@ -167,6 +170,12 @@ final class ColonyMap extends Screen {
         drawChart(chart);
         g.blit(KEY,left+8,top+22,0,0,E,E,E,E);
         boolean live=AtlasLink.live();
+        var backlog=WorldSurface.backlog;
+        if(live)for(var tile:backlog.keySet()){
+            int dx=tile.x()*16+8-WorldGrid.CX,dz=tile.z()*16+8-WorldGrid.CZ;
+            dot(g,b,Math.clamp(dx,-b.centerX(),b.width()-1-b.centerX()),
+                Math.clamp(dz,b.centerZ()-b.height()+1,b.centerZ()),0xffff875f,1);
+        }
         var f=Atlas.frame;
         if(live&&f!=null)for(var a:f.actors()){
             int color=switch(a.side()){case HOSTILE->0xffff695a;case FRIEND->0xffe6f5fc;case LOCKED,DOWN_HOSTILE,DOWN_FRIEND,DOWN_NEUTRAL->0xffef8ebb;default->0xffbbc8b0;};
@@ -182,7 +191,11 @@ final class ColonyMap extends Screen {
         String title=live?"北 ↑  "+zoom+"×   扫描 "+progress:"等待殖民地连接";
         label(g,title,9,8,97,live?MINT:GOLD);
         label(g,"发送标记   /   "+(x+17)+", "+(z-8),192,8,119,PALE);
-        label(g,AtlasSweep.enabled?"巡回 "+AtlasSweep.held+"   已查 "+WorldSurface.visited+"/"+WorldSurface.total:LinkWire.stride(b)>1?"大地图仅供标记":"点地块选择 · 滚轮缩放",192,23,119,MUTED);
+        Integer waiting=live&&!WorldGrid.core(x,z)?backlog.get(WorldGrid.tileAt(x,z)):null;
+        String hint=waiting!=null?(waiting>0?"环端待处理 "+waiting+" 格":"本区块待重试"):
+            AtlasSweep.enabled?"巡回 "+AtlasSweep.held+"   已查 "+WorldSurface.visited+"/"+WorldSurface.total:
+            LinkWire.stride(b)>1?"大地图仅供标记":"右键优先同步区块";
+        label(g,hint,192,23,119,waiting!=null?GOLD:MUTED);
         label(g,local?"我  "+sent.label():"我  /  暂无标记",194,101,114,MINT);
         label(g,local?LinkWire.REPLIES[AtlasLink.fromRim]:"绿色为当前位置",194,113,114,MUTED);
         label(g,remote?"环  "+request.label():"环  /  暂无请求",194,151,114,GOLD);

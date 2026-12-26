@@ -15,9 +15,30 @@ final class WorldSurface {
     private static final Map<Tile,Integer> checked=new HashMap<>();
     private static final Map<Tile,Request> pending=new HashMap<>();
     private record Request(int seq,String cells){}
+    private static Tile focus;
+    private static String focusPeer="";
+    private static final Map<Tile,Integer> blocked=new HashMap<>();
+    // A zero count means a local conflict or an exhausted MC edit budget.
+    static volatile Map<Tile,Integer> backlog=Map.of();
+    static void prioritize(ServerPlayer p,int dx,int dz){
+        if(!bounds.contains(dx,dz)||p.serverLevel()!=p.getServer().overworld())
+            throw new IllegalArgumentException("超出殖民地范围");
+        Tile t=WorldGrid.tileAt(dx,dz);
+        if(!loaded(p.serverLevel(),t)){
+            AtlasLink.notify(p,"区块未加载 · 请靠近或开启全图巡回");
+            return;
+        }
+        if(WorldGrid.core(dx,dz)){
+            AtlasLink.notify(p,"中心区域每轮都会同步");
+            return;
+        }
+        focus=t;focusPeer=AtlasLink.peer;
+        AtlasLink.notify(p,"已优先排队 · 区块 "+t.x()+", "+t.z());
+    }
     static void reset(){
         bounds=WorldGrid.CORE;tiles=List.of();checked.clear();pending.clear();visited=total=loadedCount=waiting=coreOffset=0;
-        centers.clear();retry.clear();doors.clear();edits.clear();
+        centers.clear();doors.clear();edits.clear();
+        focus=null;focusPeer="";blocked.clear();backlog=Map.of();
     }
     static void bounds(String[] h){
         if(h.length!=5)return;
@@ -49,7 +70,7 @@ final class WorldSurface {
     }
     private static final int CORE_CELLS=33*33;
     private static final Map<Integer,String> centers=new LinkedHashMap<>();
-    private static final Set<Tile> retry=new HashSet<>();
+    private static final Set<Tile> retry=blocked.keySet();
     private static int coreOffset;
     private static BlockPos center(int index){return Atlas.O.offset(index%33-16,0,index/33-16);}
     private static void coreRequest(StringBuilder out,ServerLevel level,WorldDetails details){
@@ -86,7 +107,7 @@ final class WorldSurface {
         coreOffset=0;
     }
     static void request(StringBuilder out,ServerLevel l,ServerPlayer player){
-        out.append("W\t1\n");
+        out.append("W\t1\nZR\t1\n");
         var loaded=new ArrayList<Tile>();
         var details=WorldDetails.get(l);
         coreRequest(out,l,details);
@@ -96,7 +117,9 @@ final class WorldSurface {
         loadedCount=loaded.size();
         waiting=(int)loaded.stream().filter(retry::contains).count();
         var scheduled=WorldGrid.schedule(loaded,checked,player.getX(),player.getZ(),retry);
-        for(var t:WorldGrid.withSurvey(scheduled,loaded,AtlasSweep.priority())){
+        var preferred=focus!=null&&AtlasLink.live()&&focusPeer.equals(AtlasLink.peer)?focus:null;
+        focus=null;
+        for(var t:WorldGrid.withSurvey(scheduled,loaded,AtlasSweep.priority(),preferred)){
             StringBuilder c=new StringBuilder(512);
             for(int i=0;i<256;i++){
                 int x=t.blockX(i),z=t.blockZ(i);
@@ -209,7 +232,8 @@ final class WorldSurface {
     private static int budget;
     static void begin(){budget=620;}
     static void reply(ServerLevel l,ServerPlayer player,String[] row){
-        if(row.length!=5||row[4].length()!=512)return;
+        int deferred=WorldGrid.deferred(row);
+        if(deferred<0)return;
         Tile t=new Tile(Integer.parseInt(row[1]),Integer.parseInt(row[2]));
         var req=pending.get(t);
         if(req==null||req.seq!=Integer.parseInt(row[3])||!loaded(l,t))return;
@@ -218,20 +242,22 @@ final class WorldSurface {
         // An exchanged chunk can have pending work. Keep only one priority retry per
         // scan, leaving capacity for distant loaded chunks even on a permanent conflict.
         checked.put(t,Atlas.seq);visited=checked.size();
-        AtlasGround.tile(player,t,req.seq(),next);
-        AtlasSweep.reply(t,next);
-        retry.remove(t);
-        for(int i=0;i<256;i++){
+        if(deferred==0)AtlasGround.tile(player,t,req.seq(),next);
+        AtlasSweep.reply(t,next,deferred);
+        boolean again=deferred>0;
+        layers: for(int i=0;i<256;i++){
             int x=t.blockX(i),z=t.blockZ(i);
             if(!bounds.outer(x,z))continue;
             var p=new BlockPos(x,150,z);
             for(int n=2*i;n<2*i+2;n++){
                 char want=next.charAt(n);
                 if(want=='.')continue;
-                if(budget<=0){retry.add(t);return;}
+                if(budget<=0){again=true;break layers;}
                 if(apply(l,p,n%2==0,req.cells.charAt(n),want)){Atlas.applied++;budget--;}
-                else {Atlas.conflicts++;retry.add(t);}
+                else {Atlas.conflicts++;again=true;}
             }
         }
+        boolean changed=again?!Objects.equals(blocked.put(t,deferred),deferred):blocked.remove(t)!=null;
+        if(changed)backlog=Map.copyOf(blocked);
     }
 }
