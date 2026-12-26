@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas · 殖民地对照地图</title>
+<style>
+*{box-sizing:border-box}body{background:#101e28;color:#ecf2ee;margin:0;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main{max-width:1130px;margin:auto;padding:26px 24px}header,nav,.pair,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,.pair{justify-content:space-between}
+small,aside p{color:#acc1c9}small{letter-spacing:2px;font-size:12px}h1{font-size:24px;margin:4px 0}h2{font-size:16px;margin:0 0 12px}
+button{color:#c4dbdf;font:inherit;border:1px solid #425660;background:transparent;padding:7px 13px;border-radius:6px;cursor:pointer}button:hover{border-color:#7be0bd}button[aria-pressed=true]{color:#122531;background:#86e6c7;border-color:#86e6c7}
+section{display:grid;grid-template-columns:minmax(0,1fr) 316px;align-items:start;gap:24px;margin-top:18px}
+canvas{width:100%;aspect-ratio:1;display:block;cursor:crosshair;image-rendering:pixelated}
+aside>div{background:#192d38;padding:18px;margin-bottom:12px;border-radius:8px}
+b{font-weight:600;color:#90ead1;font-variant-numeric:tabular-nums}.pair{font-size:14px;margin-top:6px}
+.pair span:last-child{color:#d6e6e6}p{font-size:13px;margin:10px 0 0}i{width:11px;height:11px;display:inline-block;margin-right:5px;border-radius:2px}.legend{font-size:13px;gap:8px 14px}
+@media(max-width:780px){section{grid-template-columns:1fr}main{padding:14px}nav{margin-top:10px}}
+</style>
+<main>
+<header><div><small>RIMLINK　 /　 ATLAS</small><h1>殖民地对照地图</h1></div>
+<nav id="modes"><button>RimWorld</button><button>Minecraft</button><button>地表差异</button><button>物体差异</button></nav></header>
+<section><div><canvas id="map" width="1000" height="1000" aria-label="殖民地地图，北方朝上"></canvas></div>
+<aside><div><h2>存档快照　<b>250 × 250</b></h2><div id="stats"></div>
+<p>北方朝上。白框是原来的 33 × 33 区域。点击地图对照坐标，也可以按方向键逐格查看。</p></div>
+<div><h2>所选地格</h2><div id="details"></div><div class="pair" style="margin-top:16px"><button id="prev">上一处差异</button><button id="next">下一处差异</button></div><p id="where"></p><p><label><input type="checkbox" id="snow" checked> 物体差异中显示积雪</label></p></div>
+<div><h2>图例</h2><div class="legend" id="legend"></div><p>数据来自两个存档。RimWorld 一侧显示最近交换的地格类别，MC 一侧读取 Y=149 和 150。水域在 MC 外围用蓝色玻璃表示。联动草土与沃土按草地和耕地类别对照，另计实际方块数。物体差异包含单箱、未映射方块等。积雪按 MC 上方物体单独显示，地表统计只比较地面。类别差异也可能来自耕地干燥、保护规则或两次存档的时间差。</p></div>
+</aside></section></main>
+<script>
+const cells=__DATA__,report=__REPORT__;
+const labels={g:"草地",d:"泥土",f:"耕地",p:"铺装",w:"木地板",s:"沙地",b:"砾石",r:"岩地","~":"浅水",v:"深水",W:"墙",D:"门",T:"树",C:"植物",L:"火把",X:"容器",S:"积雪",N:"山岩","?":"未映射","-":"无物体",_:"空洞"};
+const pal={g:"#77a761",d:"#987859",f:"#b49256",p:"#b1b9b3",w:"#996743",s:"#ecd7a1",b:"#a69e87",r:"#757b7f","~":"#427d92",v:"#22516d",W:"#ece8d9",D:"#854e24",T:"#14563d",C:"#b6ce59",L:"#fff67d",X:"#cc5435",S:"#dceff9",N:"#404c56","?":"#5d616a",_:"#111d29"};
+const canvas=document.getElementById("map"),ctx=canvas.getContext("2d"),btns=[...document.querySelectorAll("#modes button")];
+let x=125,y=124,mode=0;
+const pair=(a,b)=>'<div class="pair"><span>'+a+'</span><b>'+b+'</b></div>';
+document.getElementById('stats').innerHTML=pair("已记录格数",(report.centerCells+report.outerCells).toLocaleString())+pair("MC 区块",report.mcChunksRead)+pair("地表差异　中心 / 外围",report.centerFloorCodeDifferences+" / "+report.outerFloorCodeDifferences)+pair("地面空洞",report.outerEmptyFloors+report.centerEmptyFloors)+pair("联动草土 / 沃土",report.colonyMeadowBlocks+" / "+report.colonyRichSoilBlocks)+pair("物体差异　中心 / 外围",report.centerObjectDifferences+" / "+report.outerObjectDifferences)+pair("积雪层 / 其余物体差异",report.snowLayers+" / "+report.nonSnowObjectDifferences)+pair("待回执",report.outerAwaitingEcho+report.centerAwaitingEcho)+pair("未读取地格",report.mcCellsInUnreadChunks);
+const snow=document.getElementById("snow"),floors=[],objects=[],dry=[];
+for(let n=0;n<62500;n++){
+  if(cells[n*4]!==cells[n*4+2])floors.push(n);
+  if(cells[n*4+1]!==cells[n*4+3]){objects.push(n);if(cells[n*4+3]!=="S")dry.push(n);}
+}
+let differences=floors;
+snow.onchange=()=>{mode=3;draw()};
+for(const [id,step] of [["prev",-1],["next",1]]){
+  const button=document.getElementById(id);
+
+  button.onclick=()=>{
+    const start=y*250+x;
+    const n=step===1?(differences.find(v=>v>start)??differences[0]):(differences.slice().reverse().find(v=>v<start)??differences[differences.length-1]);
+    x=n%250;y=Math.floor(n/250);if(mode!==3)mode=2;draw();
+  };
+}
+function draw(){
+differences=mode===3?(snow.checked?objects:dry):floors;
+for(const id of ["prev","next"])document.getElementById(id).disabled=!differences.length;
+btns.forEach((btn,i)=>btn.setAttribute("aria-pressed",mode===i));
+for(let n=0;n<62500;n++){
+const k=n*4+(mode===1?2:0),g=cells[k],o=cells[k+1],rx=n%250,ry=Math.floor(n/250);
+ctx.fillStyle=mode===3?(cells[k+1]===cells[k+3]?"#304653":cells[k+3]==="S"?(snow.checked?"#adc6d9":"#304653"):"#ff8859"):mode===2?(cells[k]!==cells[k+2]?"#ff8859":"#304653"):pal[g];ctx.fillRect(4*rx,4*ry,4,4);
+if(mode<2&&o!=="-"&&o!=="?"){ctx.fillStyle=pal[o];ctx.fillRect(rx*4,ry*4,o==="C"?2:4,o==="C"?2:4)}
+}
+ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.strokeRect(436,432,132,132);
+ctx.strokeStyle="#121f2d";ctx.lineWidth=5;ctx.strokeRect(4*x-7,4*y-7,18,18);
+ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.strokeRect(4*x-7,4*y-7,18,18);
+const idx=differences.indexOf(y*250+x);
+const title=mode===3?"物体":"地表";
+document.getElementById("where").textContent=!differences.length?"当前范围内没有"+title+"差异。":idx<0?title+"差异共 "+differences.length+" 处，点按钮逐处查看。":title+"差异　"+(idx+1)+" / "+differences.length;
+const s=cells.slice(4*(250*y+x),4*(250*y+x)+4);
+document.getElementById("details").innerHTML=pair("RimWorld　X / Z",x+" / "+(249-y))+pair(labels[s[0]],labels[s[1]])+"<hr style='border:0;border-top:1px solid #3a515c;margin:14px 0'>"+pair("MC　X / Z",(x-108)+" / "+(y-132))+pair(labels[s[2]],labels[s[3]]);
+document.getElementById("legend").innerHTML=mode===3?"<span><i style='background:#ff8859'></i>物体类别不同</span>"+(snow.checked?"<span><i style='background:#adc6d9'></i>积雪</span>":""):mode===2?"<span><i style='background:#ff8859'></i>地表类别不同</span>":Object.keys(pal).filter(k=>k!=="_").map(k=>'<span><i style="background:'+pal[k]+'"></i>'+labels[k]+'</span>').join("");
+}
+btns.forEach((btn,i)=>btn.onclick=()=>{mode=i;draw()});
+const clamp=v=>Math.min(249,Math.max(0,Math.floor(v)));
+canvas.onclick=e=>{const r=canvas.getBoundingClientRect();x=clamp((e.clientX-r.left)*250/r.width);y=clamp((e.clientY-r.top)*250/r.height);draw()};
+window.onkeydown=e=>{const d={ArrowDown:[0,1],ArrowUp:[0,-1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key];if(d){e.preventDefault();x=clamp(x+d[0]);y=clamp(y+d[1]);draw()}};
+draw();
+</script></html>

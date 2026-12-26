@@ -1,0 +1,57 @@
+# Exact case-sensitive IDs. Four TAB-separated columns: kind, defName, details, height percent.
+# Details are original features, not custom textures. Use - for the default body.
+# 1578693166 Solaris.RatkinRaceMod
+race	Ratkin	round,tail	92
+xeno	RK_XenoType_Ratkin	round,tail	92
+# 1837246563 RunneLatki.RabbieRaceMod
+race	Rabbie	long,tuft	96
+xeno	Xeno_Rabbie	long,tuft	96
+# 2297729625 Roo.AntyRaceMod
+race	Anty	feelers	95
+race	AT_TriJaw	feelers,plates	118
+race	AT_Oppressor	feelers,plates	120
+race	AT_Hiveguard	feelers,plates	135
+race	AT_Lacerator	feelers,plates	112
+race	AT_dreadnought	feelers,plates	123
+xeno	AntyXenotype	feelers	95
+# 2817638066 VAMV.MaruRaceMod
+race	Maru	point,plume	100
+xeno	Xeno_Maru	point,plume	100
+# 2844129100 RooAndGloomy.YuranRaceMod
+race	Yuran_Race	point,plume	96
+race	Yuran_Race_Miko	point,plume	96
+race	Yuran_Race_Miko_BlackSnake	tail	96
+xeno	YuranXenotype	point,plume	96
+xeno	YuranXenotypeBlackSnake	tail	96
+# 2960593459 RooAndGloomy.DragonianRaceMod
+race	Dragonian_Race	horns,tail	96
+xeno	DragonianXenotype	horns,tail	96
+xeno	DragonianXenotypeBlack	horns,tail	96
+# 2988200143 Ancot.KiiroRace
+race	Kiiro_Race	point,plume	96
+# 2997859720 SecretaryNexus.SecretaryNexusRaceMod
+race	SEC_Race_Alfaus	point,plume	100
+race	SecretaryClone	point,plume	100
+xeno	SEC_Xenotype_Secretary	point,plume	100
+xeno	SEC_Xenotype_PeninsulaAlfaus	point,plume	100
+# 3256974620 Ancot.MiliraRace
+race	Milira_Race	halo,wings	100
+race	Milian_Race	plates	100
+# 3305504186 kalospacer.AhnDemi.PanieltheAutomata
+race	Paniel_Race	plates	100
+# 3473140562 MelonDove.WolfeinRace
+race	Wolfein_Race	point,plume	100
+# 3742031864 ASEL.MonolynRace
+race	MNRace	-	100
+xeno	MonolynXenotype	-	100
+# Biotech. Only active genes contribute, including on player-created xenotypes.
+gene	Ears_Cat	point	100
+gene	Ears_Pointed	point	100
+gene	Ears_Floppy	floppy	100
+gene	Ears_Pig	floppy	100
+gene	Headbone_MiniHorns	horns	100
+gene	Headbone_CenterHorn	horn	100
+gene	Tail_Furry	plume	100
+gene	Tail_Smooth	tail	100
+gene	Furskin	fur	100
+gene	Nose_Pig	snout	100

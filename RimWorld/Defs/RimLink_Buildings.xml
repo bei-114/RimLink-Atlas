@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="StorageShelfBase">
+    <defName>RimLinkSupplyDepot</defName>
+    <label>Minecraft link depot</label>
+    <description>A storage shelf wired to the RimLink mailbox. Items mapped by the RimLink protocol placed here (WoodLog as wood, Steel as iron, RawCorn as food) can be shipped to a bound Minecraft chest with the "Ship supplies to Minecraft" command. Only one shipment may be outstanding at a time; a rejected shipment returns its supplies near the map center.</description>
+    <thingClass>MinecraftRimLink.RimLinkSupplyDepot</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Furniture/Shelf</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3,2)</drawSize>
+    </graphicData>
+    <costStuffCount>20</costStuffCount>
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Mass>8</Mass>
+      <WorkToBuild>500</WorkToBuild>
+    </statBases>
+    <size>(2,1)</size>
+  </ThingDef>
+</Defs>

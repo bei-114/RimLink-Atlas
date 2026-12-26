@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[52,)"
+license="MIT"
+[[mods]]
+modId="rimlink"
+version="1.0.0-rc8"
+displayName="Minecraft RimLink"
+description='''RimLink Atlas: shared terrain, live colony actors, extensible race and gene profiles, orders and two-way cargo for an isolated RimWorld pairing.'''
+[[dependencies.rimlink]]
+modId="forge"
+mandatory=true
+versionRange="[52.1.16,53)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.rimlink]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"

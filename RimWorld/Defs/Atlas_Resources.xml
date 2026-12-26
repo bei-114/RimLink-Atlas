@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ResourceBase">
+    <defName>AtlasCopperIngot</defName>
+    <label>Atlas copper ingot</label>
+    <description>A soft, orange conductor delivered from the Atlas outpost. Trade it or send it back through a link depot.</description>
+    <graphicData>
+      <texPath>Things/Item/Resource/Steel</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+      <color>(214,125,72)</color>
+    </graphicData>
+    <statBases><MarketValue>2.1</MarketValue><Mass>0.4</Mass></statBases>
+    <stackLimit>75</stackLimit>
+    <thingCategories><li>ResourcesRaw</li></thingCategories>
+  </ThingDef>
+</Defs>

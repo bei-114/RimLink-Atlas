@@ -1,0 +1,192 @@
+[
+  {
+    "name": "wood_16",
+    "file": "wood_16.xml",
+    "expected_valid": true,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": "wood",
+    "expected_count": 16,
+    "sha256": "da2f32bbfa8844d3c6f34b8a7f684cb80b3f2809962616c6d298876a2f6a68ff"
+  },
+  {
+    "name": "iron_minimum",
+    "file": "iron_minimum.xml",
+    "expected_valid": true,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": "iron",
+    "expected_count": 1,
+    "sha256": "04e4680018a24081e597742bd09a95dba9d2c250b50f7f9e7dc34a3ae224422f"
+  },
+  {
+    "name": "food_maximum",
+    "file": "food_maximum.xml",
+    "expected_valid": true,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": "food",
+    "expected_count": 256,
+    "sha256": "43f34c76787348466650311a9ec7169c05378c78e3cb6032381328e9c683b9d9"
+  },
+  {
+    "name": "zero",
+    "file": "zero.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "e2641de1cb2e892bd413bda036b7b55d54c123c0f1330be67d6f7725a202c2d3"
+  },
+  {
+    "name": "negative",
+    "file": "negative.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "9172fa3ebfa12a0f53943a9808e3f1c8ceb7140b13c4b6e1123d4420e0634f5d"
+  },
+  {
+    "name": "too_many",
+    "file": "too_many.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "28aaf6788a397b9824d681a14e9b779870f3c1fe6d52ac5e5b92fc6c6874366e"
+  },
+  {
+    "name": "overflow",
+    "file": "overflow.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "a7081eb00966edb7f334892f94f18849aa9bde3a5f99e1ba25da6479caa0a3e3"
+  },
+  {
+    "name": "fraction",
+    "file": "fraction.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "f078b1011af3235578cc540245a16b711bc6e39a5f4a591f4f787126805d0575"
+  },
+  {
+    "name": "unknown_item",
+    "file": "unknown_item.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "d024fd38e7b33f650b8f42e5be02fcedcc2e283794057df542ba86fdaeed0b86"
+  },
+  {
+    "name": "path_id",
+    "file": "path_id.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "eb998ed95027dfb6e55a0e7eaaf1748549c45e703614165ae00d2ee1fd1794f8"
+  },
+  {
+    "name": "uppercase_id",
+    "file": "uppercase_id.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "33b375196b4f1dc835c77b3227998bd098781082a27d1941ba853b2d6f4c5062"
+  },
+  {
+    "name": "wrong_channel",
+    "file": "wrong_channel.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "0e8c0a248b7975b5f6347dec1303ba0e5ea29058e394220e98934b8ac0f2afa8"
+  },
+  {
+    "name": "path_channel",
+    "file": "path_channel.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "90c6c2620e744c704d31d2a3992578a0a87cc3fea2ca62de0c17ca66d975c246"
+  },
+  {
+    "name": "unsupported_version",
+    "file": "unsupported_version.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "ced0c4812e139f84ffeb359dea356c97a70e3adb4cb0e38cce0f55748d66cf75"
+  },
+  {
+    "name": "missing_count",
+    "file": "missing_count.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "e413e0aab8ad3fbec0fac9d78ad7103bd2deac5fb657c2e693907bcaee5838cf"
+  },
+  {
+    "name": "wrong_root",
+    "file": "wrong_root.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "7ebca8e3fe408b9579335730555c419da0a1d1ab1646e018133f498af5cecf01"
+  },
+  {
+    "name": "malformed",
+    "file": "malformed.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "58c1c7bba8ccb2fca232aff8cccc112ff34ccc823ad74f7b8014655efb07c709"
+  },
+  {
+    "name": "external_entity",
+    "file": "external_entity.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "58d7a2be44c5d1f41e778da20d7ad303c93fe63d5e73c9eb020aa6e6c8eee38f"
+  },
+  {
+    "name": "oversized",
+    "file": "oversized.xml",
+    "expected_valid": false,
+    "expected_channel": "isolated-protocol-test",
+    "expected_id": "0123456789abcdef0123456789abcdef",
+    "expected_item": null,
+    "expected_count": null,
+    "sha256": "c713e77766f9fafa0449833d476550b7df67ee46a0d9cb1adb9fc42f7e258aaf"
+  }
+]

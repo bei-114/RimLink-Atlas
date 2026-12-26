@@ -1,0 +1,26 @@
+# RimWorld defName<TAB>single code
+TileGranite	p
+# Optional RimWorld 1.7 modules. Inert until the listed mod is active.
+# 1837246563 RunneLatki.RabbieRaceMod
+LSK_Apartment_Wall	W
+LSK_Apartment_Door	D
+LSK_RB_Wood_Floor	w
+# 2297729625 Roo.AntyRaceMod
+AT_Wall	W
+AntyAutodoor	D
+# 2844129100 RooAndGloomy.YuranRaceMod
+YR_Red_WoodPlankFloor	w
+# 2997859720 SecretaryNexus.SecretaryNexusRaceMod
+SEC_Wall_I_410_Wall	W
+# 3469398006 Aoba.DeadManSwitch.AncientCorps
+DMSAC_RCFloor	r
+# 3473140562 MelonDove.WolfeinRace
+Wolfein_DefenseWall	W
+Wolfein_ReinforcedDoor	D
+Wolfein_Floor_FineWoodFloor	w
+# 3742031864 ASEL.MonolynRace
+MonolynWall	W
+MNBrickFloor	p
+# 3819799478 Aoba.DeadManSwitch.Core
+DMS_SuperWall	W
+# MyMod_StoneWall	W

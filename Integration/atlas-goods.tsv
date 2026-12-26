@@ -1,0 +1,14 @@
+# alias<TAB>MC registry id<TAB>RimWorld ThingDef. Only stackable commodities. Restart both games after edits.
+gold	minecraft:gold_ingot	Gold
+potato	minecraft:potato	RawPotatoes
+fuel	minecraft:coal	Chemfuel
+parts	minecraft:redstone	ComponentIndustrial
+copper	minecraft:copper_ingot	AtlasCopperIngot
+emerald	minecraft:emerald	Jade
+leather	minecraft:leather	Leather_Plain
+wool	minecraft:white_wool	WoolSheep
+berries	minecraft:sweet_berries	RawBerries
+egg	minecraft:egg	EggChickenUnfertilized
+mushroom	minecraft:red_mushroom	RawFungus
+string	minecraft:string	Cloth
+# bronze	example:bronze_ingot	ExampleBronze

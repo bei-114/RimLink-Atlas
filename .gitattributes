@@ -1,0 +1,6 @@
+# Byte-exact XML fixtures (including intentional invalid input) and release inputs.
+* -text
+*.cs diff=csharp
+*.java diff=java
+*.py diff=python
+Tests/vectors/*.xml -whitespace

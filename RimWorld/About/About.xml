@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Minecraft RimLink Gameplay</name>
+  <author>Local prototype</author>
+  <packageId>local.minecraft.rimlink</packageId>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <description>Explicitly opt-in, save-bound Minecraft supply receiver. Configure and bind the channel in mod settings while a colony is loaded. Includes an isolated new-colony test gated by environment variables.</description>
+</ModMetaData>
