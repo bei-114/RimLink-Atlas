@@ -5,7 +5,7 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--one-click",action="store_true",help="Build the Windows launcher and a separate local startup edition.")
 options=parser.parse_args()
 root=Path(__file__).resolve().parents[1]
-patterns="""README.md README.en.md CONTRIBUTING.md PROTOCOL.md Launch-Minecraft.cmd Launch-RimWorld.cmd Atlas-Monitor.cmd Backup-Atlas.cmd
+patterns="""LICENSE README.md README.en.md CONTRIBUTING.md PROTOCOL.md Launch-Minecraft.cmd Launch-RimWorld.cmd Atlas-Monitor.cmd Backup-Atlas.cmd
 Integration/Start-Gameplay.ps1 Integration/Update-AtlasClient.ps1 Integration/Backup-Pair.ps1
 Integration/monitor.py Integration/WorldMap.py Integration/world-map-template.html Integration/Build-Release.py Integration/Inspect-TestWorld.py Integration/check-mods.py
 Integration/atlas-blocks.tsv Integration/atlas-goods.tsv Integration/atlas-defs.tsv
@@ -16,7 +16,7 @@ RimWorld/Build.ps1 RimWorld/Source/*.cs RimWorld/Defs/*.xml RimWorld/About/About
 RimWorld/Assemblies/MinecraftRimLink.dll RimWorld/Tests/TestLoad.cs RimWorld/Tests/CareTest.cs RimWorld/Tests/LootTest.cs RimWorld/Tests/run_testload.py
 Tests/protocol_vectors.py Tests/ACCEPTANCE.md Tests/check_atlas.py Tests/check_combat.py Tests/check_care.py Tests/check_loot.py Tests/check_climate.py Tests/check_trade.py Tests/check_power.py Tests/check_roofs.py Tests/check_restock.py Tests/check_production.py Tests/check_animals.py Tests/check_native_surface.py Tests/check_plans.py Tests/vectors/*.xml Tests/vectors/manifest.json""".split()
 patterns.extend(["Launcher/*.cs","Launcher/OneClick.txt","Launcher/Update-RimLink.cmd","Integration/Update-AtlasPair.ps1","Tests/check_pair_update.py","Integration/BuildLauncher.py","Tests/LauncherTests.cs","Tests/check_launcher.py"])
-patterns.extend(name for name in ('LICENSE', 'NOTICE') if (root/name).is_file())
+if (root/'NOTICE').is_file():patterns.append('NOTICE')
 files={}
 for pat in patterns:
     paths=sorted(root.glob(pat))

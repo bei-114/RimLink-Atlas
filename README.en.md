@@ -1,6 +1,6 @@
 # RimLink Atlas
 
-[简体中文](README.md) · [Build and test notes (中文)](BUILDING.md) · [Protocol (中文)](PROTOCOL.md) · [Contributing](CONTRIBUTING.md)
+[简体中文](README.md) · [Build and test notes (中文)](BUILDING.md) · [Protocol (中文)](PROTOCOL.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 RimLink Atlas connects a running Minecraft Java world to one RimWorld colony on the same Windows PC. Each game keeps its own save. In Minecraft you can feed an injured colonist a golden apple, ask them to follow you, or take a sword from the colony and return it at a different location. RimWorld applies the treatment, runs the colonist's jobs, and keeps the original item.
 
@@ -40,3 +40,9 @@ The two outputs are `Minecraft/build/libs/rimlink-1.0.0-rc8.jar` and `RimWorld/A
 5. Press **V** in Minecraft. On the linked map, right-click a loaded outer chunk to prioritize it. Red-orange dots mark chunks awaiting another pass. An exchange confirms that a chunk was seen. Protected structures can still differ.
 
 Keep both games running and unpaused. Wait for pending operations to settle before saving each game. This repository contains no game installations, paired saves, Workshop packages or login credentials.
+
+## License
+
+The original RimLink Atlas code and documentation are available under the [MIT License](LICENSE). You may modify, redistribute and use them commercially. Include the copyright and permission notices in all copies or substantial portions of the software.
+
+Minecraft, RimWorld, third-party mods and their assets remain subject to their own licenses. This includes textures read from a local game installation at runtime.
